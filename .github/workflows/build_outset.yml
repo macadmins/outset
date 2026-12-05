@@ -1,29 +1,45 @@
-name: Build Outset Release (Manual)
+name: Build Outset (Manual)
 
 env:
   NOTARY_APP_PASSWORD: ${{ secrets.NOTARY_APP_PASSWORD_MAOS }}
+  # Pinned so builds are reproducible; update deliberately alongside the runner image.
+  XCODE_PATH: /Applications/Xcode_26.6.app
 
-on: [workflow_dispatch]
+on:
+  workflow_dispatch:
+    inputs:
+      prerelease:
+        description: 'Mark the draft release as a pre-release'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-26
 
     steps:
     - name: Checkout outset repo
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
       with:
         fetch-depth: 0
 
+    - name: Select Xcode
+      run: |
+        sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
+        xcodebuild -version
+
     - name: Install Apple Xcode certificates
-      uses: apple-actions/import-codesign-certs@v3
+      uses: apple-actions/import-codesign-certs@v7
       with:
         keychain-password: ${{ github.run_id }}
         p12-file-base64: ${{ secrets.APP_CERTIFICATES_P12_MAOS }}
         p12-password: ${{ secrets.APP_CERTIFICATES_P12_PASSWORD_MAOS }}
 
     - name: Install Apple Installer certificates
-      uses: apple-actions/import-codesign-certs@v3
+      uses: apple-actions/import-codesign-certs@v7
       with:
         create-keychain: false # do not create a new keychain for this value
         keychain-password: ${{ github.run_id }}
@@ -41,19 +57,19 @@ jobs:
 
     - name: Generate changelog
       id: changelog
-      uses: metcalfc/changelog-generator@v4
+      uses: metcalfc/changelog-generator@v5
       with:
         myToken: ${{ secrets.GITHUB_TOKEN }}
         reverse: 'true'
 
     - name: Create Release
       id: create_release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       with:
         name: Outset ${{env.OUTSET_VERSION}}
         tag_name: v${{env.OUTSET_VERSION}}
         draft: true
-        prerelease: false
+        prerelease: ${{ inputs.prerelease }}
         token: ${{ secrets.GITHUB_TOKEN }}
         body: |
             # Notes
@@ -65,7 +81,7 @@ jobs:
         files: ${{github.workspace}}/outputs/*.pkg
 
     - name: Upload packages
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: packages
         path: outputs/

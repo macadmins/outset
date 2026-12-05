@@ -4,9 +4,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.4.0] - Unreleased
 
 ### Changed
+
+- **Build and CI** (`.github/workflows`): the release and pre-release workflows are combined into a single manual `Build Outset` workflow with a pre-release option. Builds now run on `macos-26` with Xcode 26.6 selected explicitly, and all actions are updated to their current Node 24 releases. A new `Unit Tests` workflow runs the test suite on every pull request and push to `main`.
 
 - **Minimum supported macOS is now 12** (previously 10.15). Current Xcode cannot build for anything earlier. Availability fallbacks for pre-12 systems have been removed.
 
