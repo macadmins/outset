@@ -147,22 +147,6 @@
 //
 // ─────────────────────────────────────────────────────────────────────────────
 //
-// PERMISSIONS
-//
-// verifyPermissions(pathname:)
-//   REQUIRES_ROOT
-//   Checks that files are owned by root (uid 0). Any file created by a test
-//   process is owned by the test user, so the check will always fail and the
-//   function will always return false. Cannot be meaningfully tested without
-//   a root-owned file fixture.
-//
-// getFileProperties(pathname:)
-//   REQUIRES_ROOT (for useful values)
-//   Can be called on any file, but the ownerID will never be 0 in a test
-//   environment so only error paths are reachable.
-//
-// ─────────────────────────────────────────────────────────────────────────────
-//
 // PREFERENCES (runtime read/write)
 //
 // loadOutsetPreferences() / writeOutsetPreferences(prefs:)
@@ -228,12 +212,6 @@
 //   Writes to os_log and to a log file at a hardcoded path. The log file path
 //   is /usr/local/outset/logs/outset.log which requires root to write to in a
 //   production environment.
-//
-// performLogRotation(logFolderPath:logFileBaseName:maxLogFiles:)
-//   SIDE_EFFECTS_ONLY, REQUIRES_ROOT (for production path)
-//   Could be tested with a temp directory but the observable outcome is only
-//   file existence/absence, providing limited signal over what folderContents
-//   tests already cover.
 //
 // ─────────────────────────────────────────────────────────────────────────────
 //
