@@ -11,14 +11,7 @@ import OSLog
 // swiftlint:disable force_try
 class StandardError: TextOutputStream {
     func write(_ string: String) {
-      if #available(macOS 10.15.4, *) {
-          try! FileHandle.standardError.write(contentsOf: Data(string.utf8))
-      } else {
-          // Fallback on earlier versions (should work on pre 10.15.4 but untested)
-          if let data = string.data(using: .utf8) {
-              FileHandle.standardError.write(data)
-          }
-      }
+      try! FileHandle.standardError.write(contentsOf: Data(string.utf8))
     }
 }
 // swiftlint:enable force_try

@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Minimum supported macOS is now 12** (previously 10.15). Current Xcode cannot build for anything earlier. Availability fallbacks for pre-12 systems have been removed.
+
+- **Disk images use `diskutil image` where available** (`DMG.swift`): `hdiutil` is deprecated from macOS 27. DMGs are now attached with `diskutil image attach` and detached with `diskutil eject` when the system supports it, falling back to `hdiutil` on older releases. Support is detected by probing for the `diskutil image` verb rather than by OS version.
+
 ### Fixed
 
 - Avoid logging a missing-trigger error after a manually invoked on-demand-privileged run. Existing launchd triggers and processed payloads are still cleaned up.
@@ -18,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **DMG-delivered packages were never installed** (`DMG.swift`, `Packages.swift`): `mountDmg` returned the entire multi-line output of `hdiutil attach` (device nodes and content hints) as if it were the mount point, so the DMG's contents were never found and no packages inside it were installed. This persisted after the 4.3.0 DMG fix. The image is now attached with `-plist` and the mount point is read from the `system-entities` array. If an image cannot be mounted, the item is logged and skipped instead of being processed with an invalid path. Image and package paths are now passed as arguments rather than interpolated into the command string, so paths containing spaces work.
 
 - **`wait_for_network` enabled whenever the key existed** (`Preferences.swift`): in the root context, `wait_for_network` was evaluated as "key is present" rather than by its value, so an explicit `false` still enabled the network wait. Because every `--boot` run (including the one performed by the installer postinstall) writes all preferences back to `/Library/Preferences`, the key was present on every installation and the network wait was effectively always on. Waiting unloads and reloads `com.apple.loginwindow`, and a reloaded loginwindow does not perform automatic login, so installing Outset silently broke auto-login. The key's boolean value is now used, falling back to the default (`false`) when the key is absent or not a boolean.
+
+- **Scripts failed for usernames containing an apostrophe** (`Shell.swift`): arguments to shell commands were wrapped in single quotes and appended to the `/bin/sh -c` command string without escaping. A console user such as `O'Donnell` (passed to every script as `$1`) produced an unterminated quote, so every script failed with `unexpected EOF while looking for matching '` before it started. Package and DMG paths containing `'` failed the same way. Arguments are now passed to the shell as positional parameters (`"$@"`) and reach the command unchanged.
+
+- **Scripts with spaces in their file name never ran** (`ItemProcessing.swift`): the script path was placed unquoted in the `/bin/sh -c` command, so `my script.sh` was split at the space and failed with `No such file or directory`. Script paths are now shell-quoted, so any file name works, including ones containing `'`, `$` or `;`.
 
 ## [4.3.0] - 2026-03-05
 

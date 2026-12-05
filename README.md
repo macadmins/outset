@@ -8,7 +8,7 @@ Outset is a utility application which automatically processes scripts and packag
 [Check out the wiki](https://github.com/macadmins/outset/wiki) for more information on how to use Outset or find out [how it works](https://github.com/macadmins/outset/wiki/FAQ).
 
 ## Requirements
-+ macOS 10.15+
++ macOS 12+
 
 ## Usage
 

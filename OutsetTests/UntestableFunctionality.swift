@@ -27,7 +27,7 @@
 //
 //  REQUIRES_REAL_SHELL
 //      The function executes external binaries (/bin/sh, /usr/sbin/installer,
-//      /usr/bin/hdiutil) whose behaviour cannot be controlled or observed from
+//      diskutil, hdiutil) whose behaviour cannot be controlled or observed from
 //      within the test process. Outcomes depend on the host environment and
 //      would require integration test infrastructure (real packages, disk images)
 //      rather than unit tests.
@@ -131,8 +131,8 @@
 //
 // mountDmg(dmg:) / detachDmg(dmgMount:)
 //   REQUIRES_REAL_SHELL
-//   Invokes /usr/bin/hdiutil. Requires a real disk image file. The parsing of
-//   the `hdiutil attach -plist` output is extracted into
+//   Invokes `diskutil image` (or hdiutil where unavailable). Requires a real
+//   disk image file. Parsing of the attach plist output is extracted into
 //   dmgMountPoint(fromHdiutilPlist:) and covered in DMGTests.swift.
 //
 // ─────────────────────────────────────────────────────────────────────────────
@@ -141,9 +141,9 @@
 //
 // runShellCommand(_:args:verbose:)
 //   REQUIRES_REAL_SHELL
-//   Executes arbitrary shell commands. Could be tested with a benign command
-//   (e.g. /bin/echo) but this would be testing Process/Pipe rather than Outset
-//   logic. Not currently covered.
+//   Executes arbitrary shell commands. Argument passing (shellArguments) is
+//   covered in ShellTests.swift, including a round trip through /bin/sh with
+//   arguments containing quotes and other shell metacharacters.
 //
 // ─────────────────────────────────────────────────────────────────────────────
 //

@@ -89,6 +89,46 @@ struct DMGMountPointTests {
         #expect(dmgMountPoint(fromHdiutilPlist: Self.hfsSample) == "/Volumes/Demo")
     }
 
+    @Test("Returns the mount point from diskutil image attach output")
+    func returnsMountPointForDiskutilImageOutput() {
+        // Captured from `diskutil image --plist attach --readOnly --nobrowse` on
+        // macOS 27. Same structure as hdiutil, but dev-entry omits the /dev/ prefix.
+        let diskutilSample = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+        <plist version="1.0">
+        <dict>
+            <key>system-entities</key>
+            <array>
+                <dict>
+                    <key>content-hint</key>
+                    <string>GUID_partition_scheme</string>
+                    <key>dev-entry</key>
+                    <string>disk16</string>
+                </dict>
+                <dict>
+                    <key>content-hint</key>
+                    <string>Apple_APFS_Container</string>
+                    <key>dev-entry</key>
+                    <string>disk17</string>
+                </dict>
+                <dict>
+                    <key>content-hint</key>
+                    <string>Apple_APFS_Volume</string>
+                    <key>dev-entry</key>
+                    <string>disk17s1</string>
+                    <key>mount-point</key>
+                    <string>/Volumes/O'Test Vol</string>
+                    <key>volume-name</key>
+                    <string>O'Test Vol</string>
+                </dict>
+            </array>
+        </dict>
+        </plist>
+        """
+        #expect(dmgMountPoint(fromHdiutilPlist: diskutilSample) == "/Volumes/O'Test Vol")
+    }
+
     @Test("Returns empty string for non-plist output")
     func returnsEmptyForNonPlistOutput() {
         let tableOutput = "/dev/disk4\tGUID_partition_scheme\t\n/dev/disk4s1\tApple_HFS\t/Volumes/Demo"

@@ -7,6 +7,18 @@
 
 import Foundation
 
+/// Builds the argument list for launching `command` via `/bin/sh -c`.
+///
+/// `args` are passed to the shell as positional parameters and expanded with
+/// `"$@"` rather than being interpolated into the command string, so they reach
+/// the command verbatim regardless of content (quotes, spaces, `$`, etc.).
+/// e.g. a console user of `O'Donnell` arrives in a script as `$1` unchanged.
+func shellArguments(command: String, args: [String] = []) -> [String] {
+    guard !args.isEmpty else { return ["-c", command] }
+    // The first argument after the command string becomes $0, so pass "sh"
+    return ["-c", "\(command) \"$@\"", "sh"] + args
+}
+
 /// Launches a shell command and streams its stdout/stderr line by line to the
 /// provided log callbacks as they are produced, rather than buffering until exit.
 /// Blocks until the process exits. Intended to be called from a background
@@ -14,7 +26,7 @@ import Foundation
 ///
 /// - Parameters:
 ///   - command: The shell command to run (passed to /bin/sh -c).
-///   - args: Optional arguments appended to the command string.
+///   - args: Optional arguments passed to the command as positional parameters.
 ///   - logTag: Prefix prepended to every streamed output line (e.g. "[BG:pid=N]").
 ///   - onOutput: Called with each complete stdout line as it arrives.
 ///   - onError: Called with each complete stderr line as it arrives.
@@ -31,13 +43,8 @@ func runShellCommandTracked(_ command: String,
     let outPipe = Pipe()
     let errPipe = Pipe()
 
-    var cmd = command
-    for arg in args {
-        cmd += " '\(arg)'"
-    }
-
     task.launchPath = "/bin/sh"
-    task.arguments = ["-c", cmd]
+    task.arguments = shellArguments(command: command, args: args)
     task.standardOutput = outPipe
     task.standardError = errPipe
     task.launch()
@@ -103,11 +110,7 @@ func runShellCommand(_ command: String, args: [String] = [], verbose: Bool = fal
     let pipe = Pipe()
     let errorpipe = Pipe()
 
-    var cmd = command
-    for arg in args {
-        cmd += " '\(arg)'"
-    }
-    let arguments = ["-c", cmd]
+    let arguments = shellArguments(command: command, args: args)
 
     var output: String = ""
     var error: String = ""

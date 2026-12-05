@@ -206,7 +206,7 @@ func processScripts(scripts: [String], consoleUser: String, altName: String = ""
                 var resolvedTag: String { taskProcess.map { "[BG:pid=\($0.processIdentifier)]" } ?? "[BG]" }
 
                 let status = runShellCommandTracked(
-                    script,
+                    script.shellQuoted,
                     args: [consoleUser],
                     logTag: resolvedTag,
                     onOutput: { line in writeLog("\(resolvedTag) \(line)", logLevel: .debug) },
@@ -281,7 +281,7 @@ private func runScript(_ script: String, scriptName: String, consoleUser: String
         writeLog("Processing run-once \(scriptName)", logLevel: .info)
         if !runOnce.contains(where: { $0.key == scriptName }) {
             writeLog("run-once not yet processed. proceeding", logLevel: .debug)
-            let (output, error, status) = runShellCommand(script, args: [consoleUser], verbose: true)
+            let (output, error, status) = runShellCommand(script.shellQuoted, args: [consoleUser], verbose: true)
             if status != 0 {
                 writeLog(error, logLevel: .error)
             } else {
@@ -294,7 +294,7 @@ private func runScript(_ script: String, scriptName: String, consoleUser: String
                 writeLog("override for \(scriptName) dated \(override[scriptName]!)", logLevel: .debug)
                 if override[scriptName]! > runOnce[scriptName]! {
                     writeLog("Actioning script override", logLevel: .debug)
-                    let (output, error, status) = runShellCommand(script, args: [consoleUser], verbose: true)
+                    let (output, error, status) = runShellCommand(script.shellQuoted, args: [consoleUser], verbose: true)
                     if status != 0 {
                         writeLog(error, logLevel: .error)
                     } else {
@@ -310,7 +310,7 @@ private func runScript(_ script: String, scriptName: String, consoleUser: String
         }
     } else {
         writeLog("Processing script \(scriptName)", logLevel: .info)
-        let (_, error, status) = runShellCommand(script, args: [consoleUser], verbose: true)
+        let (_, error, status) = runShellCommand(script.shellQuoted, args: [consoleUser], verbose: true)
         if status != 0 {
             writeLog(error, logLevel: .error)
         }

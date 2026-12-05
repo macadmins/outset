@@ -42,16 +42,12 @@ public var marketingModel: String {
 }
 
 public var marketingModelARM: String {
-    if #available(macOS 12.0, *) {
-        let appleSiliconProduct = IORegistryEntryFromPath(kIOMainPortDefault, "IOService:/AppleARMPE/product")
-        let cfKeyValue = IORegistryEntryCreateCFProperty(appleSiliconProduct, "product-description" as CFString, kCFAllocatorDefault, 0)
-        IOObjectRelease(appleSiliconProduct)
-        let keyValue: AnyObject? = cfKeyValue?.takeUnretainedValue()
-        if keyValue != nil, let data = keyValue as? Data {
-            return String(data: data, encoding: String.Encoding.utf8)?.trimmingCharacters(in: CharacterSet(["\0"])) ?? ""
-        }
-    } else {
-        return deviceHardwareModel
+    let appleSiliconProduct = IORegistryEntryFromPath(kIOMainPortDefault, "IOService:/AppleARMPE/product")
+    let cfKeyValue = IORegistryEntryCreateCFProperty(appleSiliconProduct, "product-description" as CFString, kCFAllocatorDefault, 0)
+    IOObjectRelease(appleSiliconProduct)
+    let keyValue: AnyObject? = cfKeyValue?.takeUnretainedValue()
+    if keyValue != nil, let data = keyValue as? Data {
+        return String(data: data, encoding: String.Encoding.utf8)?.trimmingCharacters(in: CharacterSet(["\0"])) ?? ""
     }
     return ""
 }
