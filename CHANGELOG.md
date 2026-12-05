@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Honor profile-managed preferences during root runs and avoid copying managed values into local preferences when saving settings.
+- Compare complete calendar dates during log rotation so logs from the same day number in an earlier month or year rotate correctly.
 
 - **Background script timeout documentation** (`CHANGELOG.md`, `Preferences.swift`, `ItemProcessing.swift`, closes #79): the 4.3.0 notes and code comments said `background_script_timeout` had no default and that Outset waits indefinitely when it is unset. The actual default is 30 seconds; set the key to `0` to disable the timeout. Behaviour is unchanged — only the documentation has been corrected.
 
