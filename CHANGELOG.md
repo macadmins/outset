@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Avoid logging a missing-trigger error after a manually invoked on-demand-privileged run. Existing launchd triggers and processed payloads are still cleaned up.
 - Reject nonregular payload files and unsafe parent paths using lstat, root ownership and POSIX permission checks. Final symlinks and directory-style package bundles are no longer accepted; safe parent symlinks remain supported.
 - Honor profile-managed preferences during root runs and avoid copying managed values into local preferences when saving settings.
 - Compare complete calendar dates during log rotation so logs from the same day number in an earlier month or year rotate correctly.
