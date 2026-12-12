@@ -68,7 +68,7 @@ struct Outset: ParsableCommand {
     @Option(help: .hidden, completion: .file())
     var removeOveride: [String] = []
 
-    // removed from view in favour for checksum. retained to support backward compatability
+    // removed from view in favour for checksum. retained to support backward compatibility
     @Option(help: .hidden, completion: .file())
     var computeSHA: [String] = []
 
